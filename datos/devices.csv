@@ -1,0 +1,11 @@
+﻿device_id;kind;building;floor;unit
+TEMP-A1;temperature;A;1;C
+CO2-A1;co2;A;1;ppm
+OCC-A1;occupancy;A;1;people
+ENER-A;energy;A;0;kW
+TEMP-B2;temperature;B;2;C
+CO2-B2;co2;B;2;ppm
+OCC-B2;occupancy;B;2;people
+ENER-B;energy;B;0;kW
+NOISE-LIB;noise;LIB;1;dB
+TEMP-LIB;temperature;LIB;1;C

@@ -17,3 +17,12 @@
 * **Consecuencias:** 
   * *Facilita:* Reutilización masiva del código. El algoritmo genérico se puede testear independientemente del dominio (ej. usando `String`) y el código de negocio queda muy declarativo.
   * *Coste:* Requiere un mayor nivel de abstracción mental por parte del desarrollador para comprender la firma paramétrica `[A, K]` y el uso de múltiples listas de argumentos para aplicar currificación parcial.
+
+## 3. Separación de Event, RuleContext y Engine
+* **Problema que aparece:** Una medición puede generar alertas diferentes dependiendo del edificio, de las políticas disponibles o de si el sensor está en mantenimiento.
+* **Alternativas consideradas:** Guardar las políticas y los mantenimientos dentro de cada `Event` o introducir los límites y los edificios directamente en las condiciones del motor.
+* **Decisión adoptada:** Mantener `Event` como la medición, reunir la configuración en `RuleContext` y pasar este contexto de forma explícita a las funciones de `Engine`. Primero validamos el dispositivo, después comprobamos el mantenimiento y por último aplicamos la política correspondiente.
+* **Por qué encaja con el paradigma:** Usamos `case class` para representar los datos y funciones que reciben esos datos y devuelven resultados sin modificar los objetos ni depender de la lectura de ficheros.
+* **Consecuencias:**
+  * *Facilita:* Podemos cambiar políticas o mantenimientos sin modificar el motor ni los eventos. También podemos probar el mismo evento con contextos diferentes.
+  * *Coste:* Tenemos que construir el contexto y pasarlo a las funciones que lo necesitan.

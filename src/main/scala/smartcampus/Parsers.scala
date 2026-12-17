@@ -1,5 +1,8 @@
 package smartcampus
 
+import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
+
 object Parsers {
 
   // Guardamos los indices de stations.csv.
@@ -107,6 +110,60 @@ object Parsers {
         rain,
         wind
       )
+    }
+  }
+
+  // Convertimos una fecha ISO de forma segura, igual que hacemos con los numeros.
+  private def timeOpt(text: String): Option[LocalDateTime] = {
+    try {
+      Some(LocalDateTime.parse(text))
+    } catch {
+      case _: DateTimeParseException => None
+    }
+  }
+
+  // Convertimos una fila de devices.csv en un Device.
+  def device(row: List[String]): Option[Device] = {
+    row match {
+      // Comprobamos los cinco campos y les damos un nombre mediante pattern matching.
+      case List(id, kind, building, floor, unit) =>
+        SafeParse.toIntOption(floor).map(n => Device(id, kind, building, n, unit))
+      case _ => None
+    }
+  }
+
+  // Convertimos una fila de events.csv en un Event sin comprobar todavia el sensor.
+  def event(row: List[String]): Option[Event] = {
+    row match {
+      case List(id, timestamp, deviceId, kind, value, quality) =>
+        // Necesitamos que tanto la fecha como el valor se puedan convertir.
+        for {
+          time <- timeOpt(timestamp)
+          number <- SafeParse.toDoubleOption(value)
+        } yield Event(id, time, deviceId, kind, number, quality)
+      case _ => None
+    }
+  }
+
+  // Reutilizamos el mismo parser para las politicas globales y las contextuales.
+  def policy(row: List[String]): Option[Policy] = {
+    row match {
+      case List(kind, scope, operator, threshold, severity) =>
+        SafeParse.toDoubleOption(threshold).map(n => Policy(kind, scope, operator, n, severity))
+      case _ => None
+    }
+  }
+
+  // Convertimos una fila de maintenance.csv en un Maintenance.
+  def maintenance(row: List[String]): Option[Maintenance] = {
+    row match {
+      case List(id, start, deviceId, operation, durationMin) =>
+        // Si alguna de las conversiones obligatorias falla devolvemos None.
+        for {
+          time <- timeOpt(start)
+          duration <- SafeParse.toIntOption(durationMin)
+        } yield Maintenance(id, time, deviceId, operation, duration)
+      case _ => None
     }
   }
 }
