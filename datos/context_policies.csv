@@ -1,0 +1,3 @@
+﻿kind;scope;operator;threshold;severity
+noise;LIB;max;55.0;warning
+co2;A;max;1000.0;critical

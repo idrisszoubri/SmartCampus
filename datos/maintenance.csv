@@ -1,0 +1,4 @@
+﻿maintenance_id;timestamp;device_id;operation;duration_min
+M001;2026-10-15T09:00:00;CO2-A1;calibration;60
+M002;2026-10-18T14:20:00;TEMP-B2;battery;40
+M003;2026-10-21T11:00:00;ENER-A;inspection;80

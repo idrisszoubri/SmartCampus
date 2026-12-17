@@ -128,3 +128,16 @@ Uso: Consultamos cómo representar una distancia ausente sin eliminar un viaje v
 Código afectado: `Domain.scala`, `Parsers.scala` y `Queries.scala`.
 
 Verificación: Comprobamos mediante assert los casos de distancia conocida, distancia vacía y distancia no interpretable.
+
+
+## Consulta 11
+
+Fecha: 17/12/2026
+
+Herramienta: ChatGPT
+
+Uso: Ayuda para implementar la busqueda de dispositivos mediante Map y comprobar la coherencia de los eventos utilizando Option y filter.
+
+Código afectado: Engine.scala y Main.scala.
+
+Verificación: Comprobamos mediante assert los casos de dispositivo inexistente, magnitud incoherente y evento válido.

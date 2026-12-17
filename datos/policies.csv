@@ -1,0 +1,7 @@
+﻿kind;scope;operator;threshold;severity
+temperature;global;min;18.0;warning
+temperature;global;max;27.0;warning
+co2;global;max;1200.0;critical
+occupancy;global;max;75.0;warning
+energy;global;max;32.0;warning
+noise;global;max;70.0;warning
