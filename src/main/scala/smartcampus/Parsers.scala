@@ -128,6 +128,7 @@ object Parsers {
       // Comprobamos los cinco campos y les damos un nombre mediante pattern matching.
       case List(id, kind, building, floor, unit) =>
         SafeParse.toIntOption(floor).map(n => Device(id, kind, building, n, unit))
+      // Con case _ descartamos las filas que no encajan en el patrón anterior.
       case _ => None
     }
   }

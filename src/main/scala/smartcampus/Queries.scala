@@ -19,6 +19,7 @@ object Queries {
     completed(trips).groupBy(_.userType).map {
       case (userType, userTrips) =>
         val durations = userTrips.map(_.durationMin)
+        // Convertimos la suma a Double antes de dividir para conservar los decimales.
         userType -> (durations.sum.toDouble / durations.size)
     }
   }
@@ -59,6 +60,7 @@ object Queries {
 
     GenericQueries
       .topNBy(completed(trips), 1)(t => (t.origin, t.destination))
+      // Con headOption obtenemos None si no hay ninguna ruta.
       .headOption
   }
 
@@ -122,6 +124,7 @@ object Queries {
         val count = tripsByDay.getOrElse(day.date, 0)
         (rainClass, count)
       }
+      // Agrupamos por la clase de lluvia (_._1) y usamos el número de viajes (_._2) para la media.
       .groupBy(_._1)
       .map {
         case (rainClass, days) =>

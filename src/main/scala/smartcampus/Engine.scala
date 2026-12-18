@@ -46,6 +46,7 @@ object Engine {
     // Con exists basta con que encontremos un mantenimiento activo del mismo sensor.
     ctx.maintenance.exists { m =>
       m.deviceId == e.deviceId &&
+      // Con [start, end) incluimos el inicio y dejamos fuera el instante exacto del final.
         !e.timestamp.isBefore(m.start) && e.timestamp.isBefore(m.end)
     }
   }
