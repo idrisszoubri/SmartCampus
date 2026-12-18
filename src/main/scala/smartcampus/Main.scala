@@ -46,9 +46,11 @@ object Main {
     println("\nTop 3 estaciones de origen:")
     Queries.topOrigins(trips, 3).foreach {
       case (id, count) =>
+        // Con get buscamos la estación por su id. Si falta, mostramos "desconocida".
         val name = stationById.get(id).map(_.name).getOrElse("desconocida")
         println(s"$id ($name): $count")
     }
+    // Con Some(distance) mostramos la media. Con None avisamos de que no hay distancias conocidas.
     Queries.averageKnownDistance(trips) match {
       case Some(distance) => println("\nDistancia media conocida: " + distance + " km")
       case None => println("\nNo hay distancias conocidas.")
@@ -116,17 +118,21 @@ object Main {
   // Cargamos los datos de sensores y ejecutamos las dos iteraciones de F6.
   private def runSensors(): Unit = {
     val devices = Csv.readRows("datos/devices.csv").flatMap(Parsers.device)
+    // De cada fila obtenemos un Option[Event]. Con flatMap reunimos los eventos en una List[Event].
     val events = Csv.readRows("datos/events.csv").flatMap(Parsers.event)
     val globalPolicies = Csv.readRows("datos/policies.csv").flatMap(Parsers.policy)
+    // Usamos el id como clave del Map para buscar el sensor sin recorrer la lista en cada consulta.
     val deviceById: Map[String, Device] = devices.map(d => d.id -> d).toMap
 
     // Asociamos cada evento valido con su sensor; flatMap descarta los None.
     val validEvents: List[(Event, Device)] = events.flatMap { e =>
+      // Con map transformamos Some(d) en Some((e, d)). Si recibimos None, seguimos teniendo None.
       validDeviceFor(e, deviceById).map(d => (e, d))
     }
 
     // Iteracion A: aplicamos las politicas globales a los pares (Event, Device).
     val globalAlerts = validEvents.flatMap {
+      // Con case (e, d) separamos la tupla en el evento y el dispositivo que lo registró.
       case (e, d) => Engine.alertsForGlobal(e, d, globalPolicies)
     }
     println("\nFASE 6 - Alertas globales")
@@ -143,6 +149,7 @@ object Main {
 
     // Separamos los eventos en mantenimiento antes de evaluar las politicas.
     val maintainedEvents = validEvents.filter { case (e, _) => Engine.isUnderMaintenance(e, ctx) }
+    // Con case (e, _) ignoramos el segundo elemento porque e ya contiene el id del sensor.
     val activeEvents = validEvents.filterNot { case (e, _) => Engine.isUnderMaintenance(e, ctx) }
     val alerts = activeEvents.flatMap { case (e, d) => Engine.alertsFor(e, d, ctx) }
     println("\nFASE 6 - Alertas con contexto")
@@ -155,10 +162,12 @@ object Main {
     val contextualEvents = activeEvents.filter {
       case (e, d) => contextualPolicies.exists(p => p.scope == d.building && p.kind == e.kind)
     }
+    // Con find buscamos una lectura con alerta. Si no la hay, usamos la primera disponible, si existe.
     val contextualExample = contextualEvents.find {
       case (e, d) => Engine.alertsFor(e, d, ctx).nonEmpty
     }.orElse(contextualEvents.headOption)
     println("\nEjemplo de politica contextual:")
+    // Con Some((e, d)) sacamos el evento y su sensor del Option. Si la lista estaba vacía, tenemos None.
     contextualExample match {
       case Some((e, d)) =>
         println(s"Evento ${e.id}, edificio ${d.building}, magnitud ${e.kind}, valor ${e.value}")

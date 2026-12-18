@@ -7,6 +7,7 @@ object SafeParse {
     try {
       Some(s.toInt)
     } catch {
+      // Con case _: NumberFormatException reconocemos el tipo de error sin guardar la excepción.
       case _: NumberFormatException => None
     }
   }
